@@ -8,9 +8,28 @@ Word Cascade: a browser word game where letters rain down the board like a water
 
 ## Run it
 
+Open `index.html` in any modern browser, or serve the folder and visit it:
+
 ```sh
 python3 -m http.server 8000
 ```
+
+No internet needed. Your best score is saved on your own device.
+
+## Entrypoint
+
+The game's source of truth is **`main.ts`** — the full game (word list, scoring, falling-letter loop, input, sound) written in TypeScript. The browser loads the compiled **`main.js`**, which `index.html` references with `<script src="main.js"></script>`. The `index.html` file itself holds only the page markup and styles; all game logic lives in `main.ts`.
+
+## Build
+
+`main.js` is compiled from `main.ts` with Node's built-in TypeScript type stripping (Node 22.13+ / 24), no extra toolchain needed:
+
+```sh
+node -e "const fs=require('fs');const m=require('node:module');fs.writeFileSync('main.js',m.stripTypeScriptTypes(fs.readFileSync('main.ts','utf8')))"
+node --check main.js
+```
+
+Re-run that after editing `main.ts` so the shipped `main.js` stays in sync with the source. The compiled `main.js` is committed alongside `main.ts` so the game runs straight from the repo with no build step for the player.
 
 ---
 
